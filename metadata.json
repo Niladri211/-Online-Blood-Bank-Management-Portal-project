@@ -1,0 +1,6 @@
+{
+  "name": "LifeFlow - Online Blood Bank Management Portal",
+  "description": "Comprehensive, enterprise-grade Online Blood Bank Management System for Donors, Requesters, Hospitals, Blood Banks, and Administrators with inventory tracking, atomic stock reservation, and audit compliance.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

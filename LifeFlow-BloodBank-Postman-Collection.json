@@ -1,0 +1,333 @@
+{
+  "info": {
+    "name": "LifeFlow — Online Blood Bank Management API",
+    "_postman_id": "c7112024-bb01-4432-8231-lifeflow001",
+    "description": "Comprehensive Postman Collection for LifeFlow Online Blood Bank Management Portal (Spring Boot 3.x / Express Full-Stack REST API).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000/api",
+      "type": "string"
+    },
+    {
+      "key": "authToken",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Authentication",
+      "item": [
+        {
+          "name": "Login - Admin Persona",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@lifeflow.org\",\n  \"password\": \"Admin@12345\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/auth/login", "host": ["{{baseUrl}}"], "path": ["auth", "login"] }
+          }
+        },
+        {
+          "name": "Login - Staff Persona",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"staff@lifeflow.org\",\n  \"password\": \"Staff@12345\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/auth/login", "host": ["{{baseUrl}}"], "path": ["auth", "login"] }
+          }
+        },
+        {
+          "name": "Register - New Donor",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Alexander Fleming\",\n  \"email\": \"alex.fleming@hospital.org\",\n  \"password\": \"Pass@12345\",\n  \"phoneNumber\": \"+1-555-0199\",\n  \"role\": \"DONOR\",\n  \"bloodGroup\": \"O+\",\n  \"dateOfBirth\": \"1995-08-14\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/auth/register", "host": ["{{baseUrl}}"], "path": ["auth", "register"] }
+          }
+        },
+        {
+          "name": "Get Authenticated User (Me)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{authToken}}" }],
+            "url": { "raw": "{{baseUrl}}/auth/me", "host": ["{{baseUrl}}"], "path": ["auth", "me"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Public Inventory Search",
+      "item": [
+        {
+          "name": "Check Live Stock Availability",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/inventory/availability?bloodGroup=O+&componentType=PACKED_RBC",
+              "host": ["{{baseUrl}}"],
+              "path": ["inventory", "availability"],
+              "query": [
+                { "key": "bloodGroup", "value": "O+" },
+                { "key": "componentType", "value": "PACKED_RBC" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "List Certified Blood Banks",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/blood-banks", "host": ["{{baseUrl}}"], "path": ["blood-banks"] }
+          }
+        },
+        {
+          "name": "List Accredited Hospitals",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/hospitals", "host": ["{{baseUrl}}"], "path": ["hospitals"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Requisitions & Transfusion Requests",
+      "item": [
+        {
+          "name": "Create Blood Requisition",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{authToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"patientName\": \"Lucas Scott\",\n  \"patientMrn\": \"MRN-90210\",\n  \"bloodGroup\": \"B+\",\n  \"componentType\": \"PACKED_RBC\",\n  \"unitsRequested\": 2,\n  \"urgencyLevel\": \"CRITICAL_EMERGENCY\",\n  \"reason\": \"Major surgical hemothorax trauma intervention\",\n  \"bloodBankId\": 1,\n  \"hospitalId\": 1,\n  \"doctorName\": \"Dr. Marcus Vance, MD\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/requests", "host": ["{{baseUrl}}"], "path": ["requests"] }
+          }
+        },
+        {
+          "name": "List Requisitions",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{authToken}}" }],
+            "url": { "raw": "{{baseUrl}}/requests", "host": ["{{baseUrl}}"], "path": ["requests"] }
+          }
+        },
+        {
+          "name": "Atomic Unit Reservation (Staff)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{authToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"unitIds\": [1, 2]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/requests/1/reservations",
+              "host": ["{{baseUrl}}"],
+              "path": ["requests", "1", "reservations"]
+            }
+          }
+        },
+        {
+          "name": "Issue Blood Units with Cross-Match (Staff)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{authToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"unitIds\": [1, 2],\n  \"crossMatchCompleted\": true,\n  \"crossMatchTechnician\": \"Sarah Jenkins, CLS\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/requests/1/issue",
+              "host": ["{{baseUrl}}"],
+              "path": ["requests", "1", "issue"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Blood Bank Laboratory Inventory",
+      "item": [
+        {
+          "name": "List All Blood Units",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{authToken}}" }],
+            "url": { "raw": "{{baseUrl}}/inventory", "host": ["{{baseUrl}}"], "path": ["inventory"] }
+          }
+        },
+        {
+          "name": "Inward Record New Blood Unit",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{authToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"unitBarcode\": \"LF-2026-9921\",\n  \"bloodGroup\": \"O-\",\n  \"componentType\": \"PACKED_RBC\",\n  \"volumeMl\": 450,\n  \"bloodBankId\": 1,\n  \"bloodBankName\": \"Central Red Cross Blood Bank\",\n  \"storageLocation\": \"Freezer Shelf B-2\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/inventory/units", "host": ["{{baseUrl}}"], "path": ["inventory", "units"] }
+          }
+        },
+        {
+          "name": "Update Unit Status (Quarantine / Discard / Release)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{authToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"AVAILABLE\",\n  \"notes\": \"Passed 5-point NAT pathogen screening protocol\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/inventory/units/1/status",
+              "host": ["{{baseUrl}}"],
+              "path": ["inventory", "units", "1", "status"]
+            }
+          }
+        },
+        {
+          "name": "Get Inventory Transaction Audit Log",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{authToken}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/inventory/transactions",
+              "host": ["{{baseUrl}}"],
+              "path": ["inventory", "transactions"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Donor Management",
+      "item": [
+        {
+          "name": "Schedule Donation Appointment",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{authToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"bloodBankId\": 1,\n  \"scheduledDate\": \"2026-11-15\",\n  \"timeSlot\": \"10:30 AM\",\n  \"screeningNotes\": \"Pre-screening questionnaire submitted. Weight > 50kg, Hb verified.\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/donations", "host": ["{{baseUrl}}"], "path": ["donations"] }
+          }
+        },
+        {
+          "name": "Get Donor Profile",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{authToken}}" }],
+            "url": { "raw": "{{baseUrl}}/donors/profile", "host": ["{{baseUrl}}"], "path": ["donors", "profile"] }
+          }
+        },
+        {
+          "name": "Get Donor Donation History",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{authToken}}" }],
+            "url": { "raw": "{{baseUrl}}/donations/my", "host": ["{{baseUrl}}"], "path": ["donations", "my"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "6. Admin Governance",
+      "item": [
+        {
+          "name": "Get Aggregated Dashboard Statistics",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{authToken}}" }],
+            "url": { "raw": "{{baseUrl}}/admin/dashboard", "host": ["{{baseUrl}}"], "path": ["admin", "dashboard"] }
+          }
+        },
+        {
+          "name": "List Users",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{authToken}}" }],
+            "url": { "raw": "{{baseUrl}}/admin/users", "host": ["{{baseUrl}}"], "path": ["admin", "users"] }
+          }
+        },
+        {
+          "name": "Toggle User Status",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{authToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"isActive\": false\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/admin/users/1/status",
+              "host": ["{{baseUrl}}"],
+              "path": ["admin", "users", "1", "status"]
+            }
+          }
+        },
+        {
+          "name": "Verify / Approve Blood Bank",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{authToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"isApproved\": true\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/admin/blood-banks/1/verify",
+              "host": ["{{baseUrl}}"],
+              "path": ["admin", "blood-banks", "1", "verify"]
+            }
+          }
+        },
+        {
+          "name": "Get Audit Trail Logs",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{authToken}}" }],
+            "url": { "raw": "{{baseUrl}}/admin/audit-logs", "host": ["{{baseUrl}}"], "path": ["admin", "audit-logs"] }
+          }
+        }
+      ]
+    }
+  ]
+}
